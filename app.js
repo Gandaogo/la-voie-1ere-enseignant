@@ -4,6 +4,7 @@
 
 const { supabaseUrl, supabaseClePublique } = window.LA_VOIE_CONFIG;
 const sb = window.supabase.createClient(supabaseUrl, supabaseClePublique);
+window.sb = sb;
 
 const $ = (id) => document.getElementById(id);
 const MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
@@ -39,8 +40,42 @@ function montrerConnexion(message) {
 function montrerTableau() {
   $('ecran-connexion').hidden = true;
   $('ecran-tableau').hidden = false;
-  chargerTout();
+  afficherVue();
 }
+
+// ---------------------------------------------------------------------------
+// Navigation : #statistiques, #cours, #cours/<id>, #exercices, #exercices/<id>
+// ---------------------------------------------------------------------------
+
+let statistiquesChargees = false;
+
+function afficherVue() {
+  const [vue, id] = (location.hash.slice(1) || 'statistiques').split('/');
+  document.querySelectorAll('.menu nav a').forEach((a) => {
+    const actif = a.dataset.vue === vue;
+    a.classList.toggle('actif', actif);
+    if (actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+  const stats = vue === 'statistiques' || !['cours', 'exercices'].includes(vue);
+  $('vue-statistiques').hidden = !stats;
+  $('vue-contenu').hidden = stats;
+  if (stats) {
+    if (!statistiquesChargees) { statistiquesChargees = true; chargerTout(); }
+  } else {
+    window.Contenu.afficher(vue, id);
+  }
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', () => {
+  if ($('ecran-tableau').hidden) return;
+  // Modifications non enregistrées : on demande avant de quitter l'écran de correction.
+  if (window.Contenu && !window.Contenu.peutQuitter()) {
+    history.replaceState(null, '', window.Contenu.hashCourant);
+    return;
+  }
+  afficherVue();
+});
 
 $('formulaire-connexion').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -75,7 +110,9 @@ $('formulaire-connexion').addEventListener('submit', async (e) => {
 });
 
 $('bouton-deconnexion').addEventListener('click', async () => {
+  if (window.Contenu && !window.Contenu.peutQuitter()) return;
   await sb.auth.signOut();
+  statistiquesChargees = false;
   montrerConnexion();
 });
 

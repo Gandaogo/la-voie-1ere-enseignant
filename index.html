@@ -41,15 +41,15 @@
         <span>La Voie 1ère · enseignant</span>
       </div>
       <nav aria-label="Menu">
-        <a href="#" class="actif" aria-current="page">Statistiques</a>
-        <span class="bientot">Cours · bientôt</span>
+        <a href="#statistiques" data-vue="statistiques">Statistiques</a>
+        <a href="#cours" data-vue="cours">Cours</a>
+        <a href="#exercices" data-vue="exercices">Exercices</a>
         <span class="bientot">Méthodologie · bientôt</span>
-        <span class="bientot">Exercices · bientôt</span>
       </nav>
       <button id="bouton-deconnexion" class="lien-sortie">Se déconnecter</button>
     </aside>
 
-    <main class="contenu">
+    <main class="contenu" id="vue-statistiques">
       <header class="entete">
         <div>
           <h1>Statistiques</h1>
@@ -131,10 +131,15 @@
         les chiffres des derniers jours se complètent avec un peu de retard.
       </p>
     </main>
+
+    <!-- Cours et exercices : construits par contenu.js -->
+    <main class="contenu" id="vue-contenu" hidden></main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
+  <script src="markdown.js"></script>
   <script src="app.js"></script>
+  <script src="contenu.js"></script>
 </body>
 </html>
