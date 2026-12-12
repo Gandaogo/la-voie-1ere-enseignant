@@ -56,7 +56,7 @@ function afficherVue() {
     a.classList.toggle('actif', actif);
     if (actif) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  const stats = vue === 'statistiques' || !['cours', 'exercices'].includes(vue);
+  const stats = vue === 'statistiques' || !['cours', 'exercices', 'methodologie'].includes(vue);
   $('vue-statistiques').hidden = !stats;
   $('vue-contenu').hidden = stats;
   if (stats) {

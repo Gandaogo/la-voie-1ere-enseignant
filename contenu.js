@@ -1,4 +1,4 @@
-// La Voie 1ère · espace enseignant : correction des cours et des exercices existants.
+// La Voie 1ère · espace enseignant : correction des cours, des exercices et de la méthodologie.
 // Le site fait foi (décision du 12/12/2026) : les corrections enregistrées ici partent
 // vers les téléphones à leur prochaine synchronisation.
 'use strict';
@@ -82,6 +82,7 @@ window.Contenu = (() => {
     zone().replaceChildren(h('p', { class: 'secondaire' }, 'Chargement…'));
     try {
       if (vue === 'cours') await (id ? editeurLecon(id) : listeCours());
+      else if (vue === 'methodologie') await (id ? editeurMethode(id) : listeMethodes());
       else await (id ? editeurExercice(id) : listeExercices());
     } catch (e) {
       console.error(e);
@@ -188,12 +189,15 @@ window.Contenu = (() => {
     return h('label', { class: 'champ' }, etiquette, input);
   }
 
-  /** Zone de texte Markdown avec boutons Gras / Italique et aperçu. */
-  function champMarkdown(etiquette, s, { lignes = 6, aide } = {}) {
+  /** Zone de texte Markdown avec boutons Gras / Italique et aperçu.
+   *  [methodo] : aperçu des tableaux en cartes et boutons Sous-titre / Encadré. */
+  function champMarkdown(etiquette, s, { lignes = 6, aide, methodo = false } = {}) {
     const zoneTexte = h('textarea', { rows: String(lignes) });
     zoneTexte.value = s.valeur ?? '';
     const apercu = h('div', { class: 'apercu md' });
-    const majApercu = () => { apercu.innerHTML = window.Markdown.versHtml(zoneTexte.value) || '<p class="vide">(vide)</p>'; };
+    const majApercu = () => {
+      apercu.innerHTML = window.Markdown.versHtml(zoneTexte.value, { cartes: methodo }) || '<p class="vide">(vide)</p>';
+    };
     zoneTexte.addEventListener('input', () => { changer(s, zoneTexte.value); majApercu(); });
     majApercu();
 
@@ -205,6 +209,17 @@ window.Contenu = (() => {
       zoneTexte.setSelectionRange(d + marque.length, d + marque.length + choisi.length);
       zoneTexte.dispatchEvent(new Event('input'));
     };
+    /** Insère un bloc (sous-titre, encadré) sur des lignes à lui, à l'endroit du curseur. */
+    const inserer = (bloc, debutChoix, finChoix) => {
+      const { selectionStart: d, value: v } = zoneTexte;
+      const avant = v.slice(0, d).replace(/\s*$/, '');
+      const apres = v.slice(d).replace(/^\s*/, '');
+      const debut = avant ? avant + '\n\n' : '';
+      zoneTexte.value = debut + bloc + (apres ? '\n\n' + apres : '');
+      zoneTexte.focus();
+      zoneTexte.setSelectionRange(debut.length + debutChoix, debut.length + finChoix);
+      zoneTexte.dispatchEvent(new Event('input'));
+    };
     return h('div', { class: 'champ' },
       h('div', { class: 'champ-entete' },
         h('span', {}, etiquette),
@@ -212,7 +227,11 @@ window.Contenu = (() => {
           h('button', { type: 'button', class: 'outil', title: 'Mettre en gras', onclick: () => entourer('**') },
             h('strong', {}, 'G')),
           h('button', { type: 'button', class: 'outil', title: 'Mettre en italique', onclick: () => entourer('*') },
-            h('em', {}, 'I')))),
+            h('em', {}, 'I')),
+          methodo ? h('button', { type: 'button', class: 'outil large', title: 'Ajouter un sous-titre',
+            onclick: () => inserer('## Sous-titre', 3, 13) }, 'Sous-titre') : null,
+          methodo ? h('button', { type: 'button', class: 'outil large', title: 'Ajouter un encadré',
+            onclick: () => inserer('> **À retenir**\n> Texte de l\'encadré.', 18, 37) }, 'Encadré') : null)),
       aide ? h('p', { class: 'secondaire petit' }, aide) : null,
       zoneTexte,
       apercu);
@@ -256,6 +275,11 @@ window.Contenu = (() => {
   const AIDE_MISE_EN_FORME =
     'Laissez une ligne vide entre deux paragraphes. Une ligne qui commence par « - » devient une puce. ' +
     'Les mots entre ** ** sont en gras.';
+
+  const AIDE_METHODO = AIDE_MISE_EN_FORME
+    + ' Une ligne qui commence par « ## » est un sous-titre. Les lignes qui commencent par « > » forment un encadré '
+    + '(sa première ligne en gras sert de titre : **Attention**, **À retenir**…). '
+    + "Sur le téléphone, chaque ligne d'un tableau s'affiche comme une petite carte, comme dans l'aperçu.";
 
   // --- Enregistrement commun -------------------------------------------------------
   /**
@@ -416,6 +440,80 @@ window.Contenu = (() => {
         casePublie(sPublie, 'Publié : visible par les élèves (décocher le retire des téléphones)')),
       h('h2', { class: 'titre-section' }, `Questions (${questions.data.length})`),
       ...questions.data.map(carteQuestion),
+    );
+    majEtat();
+  }
+
+  // --- Méthodologie : liste des fiches -------------------------------------------------
+  const METHODES = { commentaire: 'Commentaire de document', synthese: 'Synthèse' };
+
+  async function listeMethodes() {
+    const { data, error } = await sb.from('methodes')
+      .select('id, titre, type, publie, portee, ordre, etapes_methode(count)').order('ordre');
+    if (error) throw error;
+    zone().replaceChildren(
+      h('header', { class: 'entete' },
+        h('div', {},
+          h('h1', {}, 'Méthodologie'),
+          h('p', { class: 'secondaire' }, "Choisissez une fiche à corriger. Elle s'affiche dans l'onglet Méthodo de l'application."))),
+      data.length
+        ? h('section', { class: 'carte bloc' },
+          h('ul', { class: 'liste' }, ...data.map((m) => h('li', {},
+            h('a', { href: `#methodologie/${m.id}` },
+              h('span', { class: 'liste-titre' }, m.titre),
+              h('span', { class: 'liste-infos' },
+                `${METHODES[m.type] || m.type} · ${m.etapes_methode?.[0]?.count ?? 0} étape(s) · ${porteeTexte(m.portee)}`,
+                badge(m.publie)))))))
+        : h('p', { class: 'vide' }, 'Aucune fiche de méthodologie pour le moment.'),
+    );
+  }
+
+  // --- Méthodologie : éditeur d'une fiche ------------------------------------------------
+  async function editeurMethode(id) {
+    const [methode, etapes] = await Promise.all([
+      sb.from('methodes').select('id, titre, type, publie, portee, introduction, exemple_redige').eq('id', id).single(),
+      sb.from('etapes_methode').select('id, ordre, titre, texte').eq('methode_id', id).order('ordre'),
+    ]);
+    for (const r of [methode, etapes]) if (r.error) throw r.error;
+    const m = methode.data;
+    const hauteur = (t, min, max) => Math.min(max, Math.max(min, Math.ceil((t || '').length / 90)));
+
+    const sTitre = suivre('methodes', id, 'titre', m.titre);
+    const sIntro = suivre('methodes', id, 'introduction', m.introduction || '');
+    const sExemple = suivre('methodes', id, 'exemple_redige', m.exemple_redige || '');
+    const sPublie = suivre('methodes', id, 'publie', m.publie);
+
+    surEnregistrement = () => enregistrer(() => {
+      if (!sTitre.valeur.trim()) return 'Le titre de la fiche ne peut pas être vide.';
+      if (suivis.some((s) => s.table === 'etapes_methode' && s.champ === 'titre' && !String(s.valeur).trim())) {
+        return 'Chaque étape doit garder un titre.';
+      }
+      return null;
+    }, { table: 'etapes_methode', colonne: 'methode_id' });
+
+    zone().replaceChildren(
+      barreActions('#methodologie', 'Retour à la méthodologie'),
+      h('header', {},
+        h('h1', {}, 'Corriger une fiche de méthodologie'),
+        h('p', { class: 'secondaire' }, `${METHODES[m.type] || m.type} · ${porteeTexte(m.portee)}`)),
+      h('section', { class: 'carte bloc' },
+        champTexte('Titre de la fiche', sTitre, { requis: true }),
+        champMarkdown('Présentation (affichée au-dessus des étapes)', sIntro, {
+          lignes: hauteur(m.introduction, 4, 10), methodo: true }),
+        casePublie(sPublie, 'Publiée : visible par les élèves (décocher la retire des téléphones)')),
+      h('h2', { class: 'titre-section' }, `Étapes (${etapes.data.length})`),
+      h('p', { class: 'secondaire petit' }, AIDE_METHODO),
+      ...etapes.data.map((e, i) => h('section', { class: 'carte bloc' },
+        h('p', { class: 'surtitre' }, `Étape ${i + 1}`),
+        champTexte("Titre de l'étape", suivre('etapes_methode', e.id, 'titre', e.titre)),
+        champMarkdown('Texte', suivre('etapes_methode', e.id, 'texte', e.texte || ''), {
+          lignes: hauteur(e.texte, 6, 24), methodo: true }))),
+      h('h2', { class: 'titre-section' }, 'Exemple rédigé'),
+      h('section', { class: 'carte bloc' },
+        champMarkdown('Exemple rédigé (facultatif)', sExemple, {
+          lignes: hauteur(m.exemple_redige, 6, 24), methodo: true,
+          aide: "Un exemple de copie complète. Tant que ce champ est vide, le bouton « Voir un exemple rédigé » n'apparaît pas dans l'application.",
+        })),
     );
     majEtat();
   }

@@ -239,6 +239,7 @@ tr.total td { font-weight: 700; border-top: 2px solid var(--bordure); }
   background: #fff; color: var(--texte); font: inherit; cursor: pointer;
 }
 .outil:hover { border-color: var(--laterite); }
+.outil.large { width: auto; padding: 0 10px; font-size: 13px; }
 textarea {
   width: 100%; padding: 10px 12px; resize: vertical;
   border: 1px solid var(--bordure-champ); border-radius: 8px;
@@ -258,6 +259,19 @@ textarea:focus { outline: 2px solid var(--laterite); outline-offset: 1px; }
 .md-defilement { overflow-x: auto; margin-bottom: 10px; }
 .md-tableau { border-collapse: collapse; font-size: 14px; }
 .md-tableau td { padding: 8px 10px; border: 1px solid var(--bordure); }
+.md-soustitre { margin: 6px 0 10px; font: 700 17px/1.35 'Space Grotesk', sans-serif; }
+.md-encadre {
+  margin: 0 0 10px; padding: 12px 14px; background: var(--fond);
+  border-left: 4px solid var(--progression); border-radius: 0 10px 10px 0;
+}
+.md-encadre p { margin: 0 0 6px; }
+.md-encadre p:last-child, .md-encadre .md-liste:last-child { margin-bottom: 0; }
+.md-encadre-titre { font-size: 14px; font-weight: 700; color: var(--laterite); }
+.md-cartes { margin-bottom: 10px; max-width: 420px; }
+.md-carte { margin-bottom: 8px; padding: 10px 12px; background: var(--carte); border: 1px solid var(--bordure); border-radius: 10px; font-size: 14px; }
+.md-carte p { margin: 6px 0 0; }
+.md .md-carte-titre { margin: 0; font-weight: 700; color: var(--laterite); font-size: 15px; }
+.md-etiquette { font-weight: 600; color: var(--secondaire); }
 
 .proposition { display: flex; align-items: center; gap: 10px; font-weight: 400; }
 .proposition input[type=radio] { width: 20px; height: 20px; accent-color: var(--laterite); flex: none; }
