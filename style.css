@@ -1,0 +1,185 @@
+/* La Voie 1ère · espace enseignant — charte graphique de l'application. */
+:root {
+  --laterite: #8E3B22;
+  --laterite-fonce: #6E2C18;
+  --texte: #1C1410;
+  --fond: #F3EADB;
+  --carte: #FFFFFF;
+  --secondaire: #5C4A3A;
+  --progression: #E8B97A;
+  --bordure: #E2D3BC;
+  --bordure-champ: #C9B79C;
+  --erreur: #9C2A1C;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 15px;
+}
+
+h1, h2 { font-family: 'Space Grotesk', Inter, sans-serif; }
+h1 { margin: 0; font-size: 30px; font-weight: 700; }
+h2 { margin: 0; font-size: 16px; font-weight: 600; font-family: Inter, sans-serif; }
+p { margin: 0; }
+.secondaire { color: var(--secondaire); font-size: 14px; }
+.petit { font-size: 13px; }
+
+.carte {
+  background: var(--carte);
+  border: 1px solid var(--bordure);
+  border-radius: 14px;
+}
+
+.marque { display: flex; align-items: center; gap: 12px; }
+.embleme { width: 56px; height: 56px; border-radius: 14px; border: 1px solid var(--bordure); background: #fff; }
+.embleme.petit { width: 36px; height: 36px; border-radius: 10px; border: 0; }
+
+/* --- Connexion --- */
+.connexion { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.connexion-carte { width: 100%; max-width: 400px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
+.connexion-carte h1 { font-size: 24px; }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+input, select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--bordure-champ);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  font-weight: 400;
+}
+input:focus, select:focus { outline: 2px solid var(--laterite); outline-offset: 1px; }
+.bouton {
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--laterite);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bouton:hover { background: var(--laterite-fonce); }
+.bouton:disabled { opacity: .6; cursor: wait; }
+.erreur {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #FBE6E2;
+  color: var(--erreur);
+  font-size: 14px;
+}
+
+/* --- Tableau de bord --- */
+.tableau { min-height: 100vh; display: flex; flex-wrap: wrap; }
+.menu {
+  flex: 1 1 220px;
+  max-width: 100%;
+  padding: 24px 16px;
+  background: var(--texte);
+  color: var(--fond);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.menu .marque span { font-weight: 600; font-size: 15px; }
+.menu nav { display: flex; flex-direction: column; gap: 4px; }
+.menu nav a, .menu nav span { padding: 12px; border-radius: 8px; font-size: 14px; text-decoration: none; }
+.menu nav a { color: #E4D6C3; }
+.menu nav a.actif { background: #3A2C22; color: #fff; font-weight: 600; }
+.menu nav .bientot { color: #8C7B6A; }
+.lien-sortie {
+  margin-top: auto;
+  min-height: 44px;
+  border: 1px solid #5C4A3A;
+  border-radius: 8px;
+  background: transparent;
+  color: #E4D6C3;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.lien-sortie:hover { background: #3A2C22; }
+
+.contenu {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.entete { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-end; justify-content: space-between; }
+.filtres { display: flex; flex-wrap: wrap; gap: 12px; }
+.filtres label { flex-direction: row; align-items: center; gap: 8px; font-weight: 400; }
+
+.tuiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tuile { padding: 20px; }
+.chiffre { margin-top: 6px; font-family: 'Space Grotesk', Inter, sans-serif; font-size: 36px; font-weight: 700; }
+
+.rangee { display: flex; flex-wrap: wrap; gap: 16px; }
+.rangee > .bloc { flex: 1 1 380px; min-width: 0; }
+.bloc { padding: 20px; display: flex; flex-direction: column; gap: 12px; position: relative; }
+
+/* Histogramme : barres fines, arrondies en haut, 2 px d'écart, axe discret. */
+.histogramme {
+  height: 220px;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  border-bottom: 1px solid var(--bordure-champ);
+  padding-top: 18px;
+}
+.barre-zone {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  cursor: default;
+}
+.barre-zone .valeur { font-size: 12px; color: var(--secondaire); margin-bottom: 4px; }
+.barre {
+  width: 100%;
+  max-width: 36px;
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  background: var(--laterite);
+  opacity: .85;
+}
+.barre-zone:hover .barre { opacity: 1; }
+.etiquettes { display: flex; gap: 2px; }
+.etiquettes span { flex: 1; text-align: center; font-size: 12px; color: var(--secondaire); white-space: nowrap; overflow: hidden; }
+.infobulle {
+  position: absolute;
+  pointer-events: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--texte);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+.vide { color: var(--secondaire); font-size: 14px; padding: 12px 0; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { padding: 8px 0; text-align: left; font-weight: 600; color: var(--secondaire); }
+td { padding: 12px 0; border-top: 1px solid #EADFCD; }
+th.nombre, td.nombre { text-align: right; padding-left: 12px; }
+td.nombre { font-weight: 600; }
+tr.total td { font-weight: 700; border-top: 2px solid var(--bordure); }
+.defilement { overflow-x: auto; }
+.note { max-width: 70ch; }
+
+@media (max-width: 600px) {
+  .contenu { padding: 20px 16px; }
+  h1 { font-size: 26px; }
+}

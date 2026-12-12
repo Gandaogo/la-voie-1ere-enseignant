@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>La Voie 1ère · espace enseignant</title>
+  <link rel="icon" href="embleme.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Écran de connexion -->
+  <main id="ecran-connexion" class="connexion" hidden>
+    <form id="formulaire-connexion" class="carte connexion-carte">
+      <div class="marque">
+        <img src="embleme.png" alt="" class="embleme">
+        <div>
+          <h1>Espace enseignant</h1>
+          <p class="secondaire">La Voie 1ère · Histoire-Géographie</p>
+        </div>
+      </div>
+      <label>E-mail
+        <input type="email" id="email" autocomplete="username" required>
+      </label>
+      <label>Mot de passe
+        <input type="password" id="mot-de-passe" autocomplete="current-password" required>
+      </label>
+      <p id="erreur-connexion" class="erreur" role="alert" hidden></p>
+      <button type="submit" id="bouton-connexion" class="bouton">Me connecter</button>
+    </form>
+  </main>
+
+  <!-- Tableau de bord -->
+  <div id="ecran-tableau" class="tableau" hidden>
+    <aside class="menu">
+      <div class="marque">
+        <img src="embleme.png" alt="" class="embleme petit">
+        <span>La Voie 1ère · enseignant</span>
+      </div>
+      <nav aria-label="Menu">
+        <a href="#" class="actif" aria-current="page">Statistiques</a>
+        <span class="bientot">Cours · bientôt</span>
+        <span class="bientot">Méthodologie · bientôt</span>
+        <span class="bientot">Exercices · bientôt</span>
+      </nav>
+      <button id="bouton-deconnexion" class="lien-sortie">Se déconnecter</button>
+    </aside>
+
+    <main class="contenu">
+      <header class="entete">
+        <div>
+          <h1>Statistiques</h1>
+          <p class="secondaire">Données reçues à chaque synchronisation des téléphones</p>
+        </div>
+        <div class="filtres">
+          <label>Période
+            <select id="filtre-periode">
+              <option value="mois">Ce mois</option>
+              <option value="trimestre">Ce trimestre</option>
+              <option value="annee" selected>Cette année scolaire</option>
+              <option value="debut">Depuis le début</option>
+            </select>
+          </label>
+          <label>Série
+            <select id="filtre-serie">
+              <option value="">Toutes</option>
+              <option value="A">Série A</option>
+              <option value="CD">Séries C et D</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <p id="message-tableau" class="erreur" role="alert" hidden></p>
+
+      <section class="tuiles" aria-label="Chiffres clés">
+        <div class="carte tuile">
+          <p class="secondaire">Élèves inscrits</p>
+          <p class="chiffre" id="chiffre-inscrits">–</p>
+        </div>
+        <div class="carte tuile">
+          <p class="secondaire">Élèves actifs (7 derniers jours)</p>
+          <p class="chiffre" id="chiffre-actifs">–</p>
+        </div>
+        <div class="carte tuile">
+          <p class="secondaire">Taux d'activité</p>
+          <p class="chiffre" id="chiffre-taux">–</p>
+        </div>
+      </section>
+
+      <div class="rangee">
+        <section class="carte bloc">
+          <h2>Élèves actifs par semaine</h2>
+          <p class="secondaire petit" id="libelle-periode"></p>
+          <div id="histogramme" class="histogramme" role="img"></div>
+          <div id="etiquettes" class="etiquettes" aria-hidden="true"></div>
+          <div id="infobulle" class="infobulle" hidden></div>
+        </section>
+
+        <section class="carte bloc">
+          <h2>Leçons les plus consultées</h2>
+          <div class="defilement">
+            <table>
+              <thead>
+                <tr><th>Leçon</th><th class="nombre">Ouvertures</th><th class="nombre">Élèves</th></tr>
+              </thead>
+              <tbody id="tableau-lecons"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <section class="carte bloc">
+        <h2>Enseignants inscrits</h2>
+        <p class="secondaire petit">Toutes séries confondues · non comptés parmi les élèves</p>
+        <div class="defilement">
+          <table>
+            <thead>
+              <tr><th>Établissement</th><th class="nombre">Inscrits</th><th class="nombre">Actifs (7 jours)</th></tr>
+            </thead>
+            <tbody id="tableau-enseignants"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="secondaire petit note">
+        Les téléphones envoient leurs données à leur prochaine connexion à internet :
+        les chiffres des derniers jours se complètent avec un peu de retard.
+      </p>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
