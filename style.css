@@ -42,6 +42,7 @@ p { margin: 0; }
 
 /* --- Connexion --- */
 .connexion { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.chargement { max-width: 400px; text-align: center; color: var(--secondaire); line-height: 1.5; }
 .connexion-carte { width: 100%; max-width: 400px; padding: 28px; display: flex; flex-direction: column; gap: 16px; }
 .connexion-carte h1 { font-size: 24px; }
 label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }

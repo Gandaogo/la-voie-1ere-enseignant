@@ -16,12 +16,16 @@ const MOIS_LONGS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juil
 // ---------------------------------------------------------------------------
 
 async function demarrer() {
-  const { data } = await sb.auth.getSession();
-  if (data.session && (await estAdmin())) {
-    montrerTableau();
-  } else {
-    if (data.session) await sb.auth.signOut();
-    montrerConnexion();
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session && (await estAdmin())) {
+      montrerTableau();
+    } else {
+      if (data.session) await sb.auth.signOut();
+      montrerConnexion();
+    }
+  } catch (erreur) {
+    montrerConnexion('Impossible de joindre le serveur. Vérifiez la connexion internet, puis réessayez.');
   }
 }
 
@@ -31,6 +35,7 @@ async function estAdmin() {
 }
 
 function montrerConnexion(message) {
+  $('ecran-chargement').hidden = true;
   $('ecran-tableau').hidden = true;
   $('ecran-connexion').hidden = false;
   afficherErreur('erreur-connexion', message);
@@ -38,6 +43,7 @@ function montrerConnexion(message) {
 }
 
 function montrerTableau() {
+  $('ecran-chargement').hidden = true;
   $('ecran-connexion').hidden = true;
   $('ecran-tableau').hidden = false;
   afficherVue();

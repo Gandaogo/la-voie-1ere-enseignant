@@ -12,6 +12,22 @@
 </head>
 <body>
 
+  <!-- Écran d'attente : remplacé dès que la page a démarré, ou par un message si elle échoue -->
+  <main id="ecran-chargement" class="connexion">
+    <p id="texte-chargement" class="chargement">Chargement…</p>
+  </main>
+  <script>
+    window.addEventListener('error', function (e) {
+      var zone = document.getElementById('texte-chargement');
+      if (zone && !document.getElementById('ecran-chargement').hidden) {
+        zone.textContent = 'La page n\u2019a pas pu démarrer sur cet appareil. '
+          + 'Vérifiez la connexion internet, puis rechargez la page. '
+          + 'Si le problème continue, essayez avec Google Chrome à jour. '
+          + '(Détail : ' + (e.message || 'erreur inconnue') + ')';
+      }
+    });
+  </script>
+
   <!-- Écran de connexion -->
   <main id="ecran-connexion" class="connexion" hidden>
     <form id="formulaire-connexion" class="carte connexion-carte">
@@ -136,7 +152,8 @@
     <main class="contenu" id="vue-contenu" hidden></main>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Copie locale de supabase-js 2.120.1 : ne dépend plus d'un site extérieur -->
+  <script src="supabase.js"></script>
   <script src="config.js"></script>
   <script src="markdown.js"></script>
   <script src="app.js"></script>

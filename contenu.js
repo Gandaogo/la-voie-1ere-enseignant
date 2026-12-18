@@ -445,7 +445,7 @@ window.Contenu = (() => {
   }
 
   // --- Méthodologie : liste des fiches -------------------------------------------------
-  const METHODES = { commentaire: 'Commentaire de document', synthese: 'Synthèse' };
+  const METHODES = { commentaire: 'Commentaire de document', synthese: 'Synthèse', consigne: 'Consignes' };
 
   async function listeMethodes() {
     const { data, error } = await sb.from('methodes')
